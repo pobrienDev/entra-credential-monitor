@@ -10,7 +10,7 @@ from credmon.classify import classify, should_fail, summarize
 from credmon.collect import CollectResult, Credential, collect
 from credmon.config import Config
 from credmon.graph import get_session
-from credmon.report import ReportPaths, write_reports
+from credmon.report import ReportPaths, scanned_line, write_reports
 
 
 @dataclass
@@ -29,10 +29,7 @@ class ScanResult:
 
     def headline(self) -> str:
         s = self.stats
-        line = (
-            f"Scanned {s.applications_scanned} applications and "
-            f"{s.saml_service_principals_scanned} SAML service principals · {len(self.records)} credentials"
-        )
+        line = scanned_line(s, len(self.records))
         if s.first_party_skipped:
             line += f" · skipped {s.first_party_skipped} first-party"
         return line

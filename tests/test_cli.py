@@ -57,7 +57,7 @@ def test_scan_files_writes_reports_and_fails_on_critical(tmp_path, graph, capsys
 
     assert rc == 1
     err = capsys.readouterr().err
-    assert "Scanned 3 applications and 1 SAML service principals · 5 credentials" in err
+    assert "Scanned 3 applications and 1 SAML service principal · 5 credentials" in err
     assert "fail_on=critical" in err
     payload = json.loads((tmp_path / "out" / "credentials.json").read_text())
     assert len(payload["credentials"]) == 5
