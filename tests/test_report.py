@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from credmon.classify import classify
 from credmon.collect import CERTIFICATE, SAML_CERTIFICATE, SECRET, CollectResult, Credential, Owner
 from credmon.config import Config
-from credmon.report import load_json, render_summary, write_reports
+from credmon.report import load_json, render_summary, scanned_line, write_reports
 
 NOW = datetime(2026, 10, 5, 12, 0, tzinfo=UTC)
 
@@ -64,6 +64,13 @@ def test_summary_markdown_structure_and_order():
     assert "| WARNING | SAML Toolkit | SAML cert | CN=Toolkit | 2026-10-28 | 23 |" in md
     assert "risk\\|accepted" in md  # pipes escaped so the table doesn't break
     assert "excluded via" in md
+
+
+def test_scanned_line_is_singular_for_a_count_of_one():
+    one = CollectResult(applications_scanned=1, saml_service_principals_scanned=1)
+    assert scanned_line(one, 1) == "Scanned 1 application and 1 SAML service principal · 1 credential"
+    none = CollectResult()
+    assert scanned_line(none, 0) == "Scanned 0 applications and 0 SAML service principals · 0 credentials"
 
 
 def test_summary_when_nothing_needs_attention():

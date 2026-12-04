@@ -75,6 +75,19 @@ def _md_table(records: list[Credential], owners: bool) -> str:
     return "\n".join(lines)
 
 
+def scanned_line(stats: CollectResult, credentials: int) -> str:
+    """The "Scanned ..." line, with each noun singular when its count is one."""
+
+    def count(n: int, singular: str) -> str:
+        return f"{n} {singular}" if n == 1 else f"{n} {singular}s"
+
+    return (
+        f"Scanned {count(stats.applications_scanned, 'application')} and "
+        f"{count(stats.saml_service_principals_scanned, 'SAML service principal')} · "
+        f"{count(credentials, 'credential')}"
+    )
+
+
 def render_summary(records: list[Credential], stats: CollectResult, now: datetime) -> str:
     counts = summarize(records)
     attention = [c for c in records if c.status != OK or c.long_lived]
@@ -85,8 +98,7 @@ def render_summary(records: list[Credential], stats: CollectResult, now: datetim
     parts = [
         f"## Credential expiry report · {now:%Y-%m-%d %H:%M} UTC",
         "",
-        f"Scanned {stats.applications_scanned} applications and "
-        f"{stats.saml_service_principals_scanned} SAML service principals · {len(records)} credentials",
+        scanned_line(stats, len(records)),
         "",
         " · ".join(f"**{k}** {v}" for k, v in counts.items() if v) or "No credentials found.",
         "",
